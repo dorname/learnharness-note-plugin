@@ -6,7 +6,8 @@ learning-graph writes, no managed agents, no rich text.** No runtime npm
 dependencies, private app imports or provider credentials in the package.
 
 These are development notes for the plugin source. The user-facing description
-is `README.md`; the release procedure is `RELEASE.md`.
+is `README.md`; the release procedure is `RELEASE.md`; the design specs as of
+the migration out of the LearnHarness repository are under `docs/specs/`.
 
 ## Plugin id and host requirements
 
