@@ -178,8 +178,11 @@ run always starts from an empty ledger of results. This repository is not itself
 an OpenLogos project, so a standalone run records nothing and `npm test` prints
 that instead. When the plugin directory sits inside an OpenLogos-managed host
 repository (for example `plugins/notes/` in the LearnHarness source), the same
-run reports to that repository's result file. On a busy machine run it under a
-CPU and priority limit:
+run reports to that repository's result file. A caller may also name the
+project root explicitly: with `OPENLOGOS_PROJECT_ROOT` set, results go to that
+directory's `logos/resources/verify/test-results.jsonl` — the LearnHarness host
+repository uses this when it runs this suite from a temporary copy of the plugin
+during integration. On a busy machine run it under a CPU and priority limit:
 
 ```sh
 taskset -c 0-15 nice -n 19 npm test

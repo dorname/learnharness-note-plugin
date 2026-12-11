@@ -7,7 +7,13 @@ const path = require('node:path');
 // OpenLogos 项目根 = 含有 logos/logos.config.json 的目录。从本文件位置逐级向上查找，
 // 所以插件目录无论独立成库，还是放在宿主仓库的 plugins/<id>/ 下，都写到同一个位置。
 // 找不到（本仓库未接入 OpenLogos）时为 null：不写到仓库之外，也不凭空造出 logos/ 目录。
+// 例外是调用方用环境变量 OPENLOGOS_PROJECT_ROOT 指定了项目根：宿主仓库做联调时会把本目录
+// 复制到系统临时目录再运行，那时向上找不到宿主，结果要写进它指定的位置。
 function findResultPath(start) {
+  const configured = process.env.OPENLOGOS_PROJECT_ROOT?.trim();
+  if (configured) {
+    return path.join(path.resolve(configured), 'logos', 'resources', 'verify', 'test-results.jsonl');
+  }
   let directory = start;
   for (;;) {
     if (fs.existsSync(path.join(directory, 'logos', 'logos.config.json'))) {
