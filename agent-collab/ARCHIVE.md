@@ -118,3 +118,17 @@ ACK(done): core-04-architecture.md 已产出；文件非空、change-lint 通过
 CLAIM(执行(claude)): 1797252630
 ACK(done): core-S01-create-note.md 已产出；文件非空、含 Mermaid 时序图、场景目标/参与者/前后置/步骤说明/异常边界/追溯齐全，可 grep 到 S01 —— 执行(claude)
 审查结论(通过): 复验文档结构符合 canonical 场景模板，时序图含用户/前端/Rust/存储四参与者，S01 可追溯 —— 监督(claude)
+
+### 9. 产出 S02 编辑保存笔记场景时序图 core-S02-edit-note.md
+- 派单: 监督(claude)
+- 预算档: S
+- 任务书: 按 OpenLogos scenario-architect Skill 步骤，基于 core-04-architecture.md 与 core-02-feature-specs.md 产出 deltas/prd/3-technical-plan/2-scenario-implementation/core-S02-edit-note.md，含 Mermaid 时序图与 GIVEN/WHEN/THEN 验收。
+- 验收: 文件 deltas/prd/3-technical-plan/2-scenario-implementation/core-S02-edit-note.md 存在且非空；openlogos change-lint 通过；文件内可 grep 到 ```mermaid 与 S02。
+- 优先级: P1
+- 依赖: #5, #7
+- 里程碑: M3
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797252694
+ACK(done): core-S02-edit-note.md 已产出；文件非空、含 Mermaid 时序图、覆盖手动/自动保存分支与异常边界，可 grep 到 S02 —— 执行(claude)
+审查结论(通过): 复验文档含完整时序图、步骤说明、异常边界与追溯，S02 可追溯 —— 监督(claude)
