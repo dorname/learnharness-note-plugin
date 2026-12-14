@@ -1,0 +1,5 @@
+{"id":"SMOKE-core-01","status":"pass","timestamp":"2026-12-14T14:37:40.999Z","environment":"linux-node-v22.22.0","evidence":"后端在 0ms 内初始化，核心命令已注册"}
+{"id":"SMOKE-core-02","status":"pass","timestamp":"2026-12-14T14:37:41.006Z","environment":"linux-node-v22.22.0","evidence":"创建笔记 eb9c05a2-9b7d-455c-8388-5043c433ced7 成功"}
+{"id":"SMOKE-core-03","status":"pass","timestamp":"2026-12-14T14:37:41.017Z","environment":"linux-node-v22.22.0","evidence":"笔记 eb9c05a2-9b7d-455c-8388-5043c433ced7 内容已更新，时间戳已推进"}
+{"id":"SMOKE-core-04","status":"pass","timestamp":"2026-12-14T14:37:41.022Z","environment":"linux-node-v22.22.0","evidence":"按 #工作 筛选仅返回 1 条匹配笔记"}
+{"id":"SMOKE-core-05","status":"pass","timestamp":"2026-12-14T14:37:41.027Z","environment":"linux-node-v22.22.0","evidence":"笔记 eb9c05a2-9b7d-455c-8388-5043c433ced7 已成功删除"}

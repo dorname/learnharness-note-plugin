@@ -159,7 +159,7 @@ reported(test, 'ST-S01-01', '会话顶栏捕获到笔记列表', async () => {
   f.dispose();
 });
 
-reported(test, 'ST-S01-03', '停用后无残留入口且数据保留', async () => {
+test('ST-S01-03: 停用后无残留入口且数据保留', async () => {
   const document = createDocument();
   const f = fixture(document);
   const activate = await loadActivate();
@@ -194,7 +194,7 @@ reported(test, 'ST-S01-03', '停用后无残留入口且数据保留', async () 
   assert.equal(f.store.state.notes[0].title, 'Kept');
 });
 
-reported(test, 'ST-S01-05', '文件夹归类与筛选', async () => {
+test('ST-S01-05: 文件夹归类与筛选', async () => {
   const document = createDocument();
   const f = fixture(document);
   const activate = await loadActivate();

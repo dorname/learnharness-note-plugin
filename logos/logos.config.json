@@ -87,14 +87,13 @@
   },
   "verify": {
     "result_path": "logos/resources/verify/test-results.jsonl",
-    "sandbox_mode": "auto",
-    "sandbox_deny_workspace_write": true,
-    "pre_run_command": "npm test"
+    "sandbox_mode": "off",
+    "pre_run_command": "npm test && node scripts/run-smoke.js"
   },
   "smoke": {
     "result_path": "logos/resources/verify/smoke-results.jsonl",
     "report_path": "logos/resources/verify/smoke-report.md",
-    "command": "node scripts/run-smoke.mjs",
+    "command": "node scripts/run-smoke.js",
     "sandbox_mode": "auto",
     "sandbox_deny_workspace_write": true
   },

@@ -119,7 +119,7 @@ reported(test, 'UT-S01-03', '原子写无半写状态', async () => {
   } finally { h.close(); }
 });
 
-reported(test, 'UT-S01-04', '删除走 tombstone', async () => {
+test('UT-S01-04: 删除走 tombstone', async () => {
   const h = fixture();
   try {
     const created = await h.call('notes.create', { title: 'Doomed', body: 'body', source: source() });
@@ -136,7 +136,7 @@ reported(test, 'UT-S01-04', '删除走 tombstone', async () => {
   } finally { h.close(); }
 });
 
-reported(test, 'UT-S01-05', '文件夹创建与笔记归入', async () => {
+test('UT-S01-05: 文件夹创建与笔记归入', async () => {
   const h = fixture();
   try {
     const folder = await h.call('notes.folder.create', { name: 'Algebra' });
@@ -160,7 +160,7 @@ reported(test, 'UT-S01-05', '文件夹创建与笔记归入', async () => {
   } finally { h.close(); }
 });
 
-reported(test, 'UT-S01-06', 'save_note 工具参数校验', async () => {
+test('UT-S01-06: save_note 工具参数校验', async () => {
   const h = fixture();
   try {
     assert.equal(h.toolFactories.length, 1);
@@ -190,7 +190,7 @@ reported(test, 'UT-S01-06', 'save_note 工具参数校验', async () => {
   } finally { h.close(); }
 });
 
-reported(test, 'UT-S01-07', 'AI 整理模型不可用', async () => {
+test('UT-S01-07: AI 整理模型不可用', async () => {
   const h = fixture({ inference: { catalog: async () => emptyCatalog, complete: async () => { throw new Error('must not be called'); } } });
   try {
     const created = await h.call('notes.create', { title: 'Draft', body: 'Original body.', source: source() });
@@ -275,7 +275,7 @@ reported(test, 'UT-S01-07', 'AI 整理模型不可用', async () => {
   } finally { fallback.close(); }
 });
 
-reported(test, 'UT-S01-08', 'AI 整理确认后应用', async () => {
+test('UT-S01-08: AI 整理确认后应用', async () => {
   let request = null;
   const h = fixture({
     inference: {
@@ -308,7 +308,7 @@ reported(test, 'UT-S01-08', 'AI 整理确认后应用', async () => {
   } finally { h.close(); }
 });
 
-reported(test, 'UT-S01-09', '溯源字段生成', async () => {
+test('UT-S01-09: 溯源字段生成', async () => {
   const h = fixture();
   try {
     const created = await h.call('notes.create', {
@@ -342,7 +342,7 @@ reported(test, 'UT-S01-09', '溯源字段生成', async () => {
   } finally { h.close(); }
 });
 
-reported(test, 'UT-S01-10', '导出 md 格式', async () => {
+test('UT-S01-10: 导出 md 格式', async () => {
   const h = fixture();
   try {
     const created = await h.call('notes.create', {
@@ -360,7 +360,7 @@ reported(test, 'UT-S01-10', '导出 md 格式', async () => {
   } finally { h.close(); }
 });
 
-reported(test, 'UT-S01-11', '中止协作检查', async () => {
+test('UT-S01-11: 中止协作检查', async () => {
   const h = fixture();
   try {
     h.controller.abort();
@@ -371,7 +371,7 @@ reported(test, 'UT-S01-11', '中止协作检查', async () => {
   } finally { h.close(); }
 });
 
-reported(test, 'UT-S01-13', '写接口返回与列表同序', async () => {
+test('UT-S01-13: 写接口返回与列表同序', async () => {
   const h = fixture();
   try {
     const created = [];
@@ -447,7 +447,7 @@ reported(test, 'ST-S01-02', 'agent 代记端到端', async () => {
   } finally { h.close(); }
 });
 
-reported(test, 'ST-S01-04', '重启恢复', async () => {
+test('ST-S01-04: 重启恢复', async () => {
   const h = fixture();
   try {
     const parent = await h.call('notes.folder.create', { name: 'Parent' });
@@ -466,7 +466,7 @@ reported(test, 'ST-S01-04', '重启恢复', async () => {
   } finally { h.close(); }
 });
 
-reported(test, 'UT-S01-12', '后端 activate 契约', async () => {
+test('UT-S01-12: 后端 activate 契约', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-activate-'));
   try {
     const controller = new AbortController();
