@@ -125,11 +125,11 @@ function createBackend(ctx, options = {}) {
     }
   });
   registerWrite('notes.create', 'create', input => {
-    const note = store.createNote({ title: input.title, body: input.body, source: input.source, folder_id: input.folderId ?? null });
+    const note = store.createNote({ title: input.title, body: input.body, source: input.source, folder_id: input.folderId ?? null, tags: input.tags });
     return { note, ...snapshot() };
   });
   registerWrite('notes.update', 'update', input => {
-    const note = store.updateNote(input.id, { title: input.title, body: input.body, folder_id: input.folderId });
+    const note = store.updateNote(input.id, { title: input.title, body: input.body, folder_id: input.folderId, tags: input.tags });
     return { note, ...snapshot() };
   });
   registerWrite('notes.delete', 'delete', input => {
@@ -157,6 +157,40 @@ function createBackend(ctx, options = {}) {
     const file = path.join(exportsDirectory, exported.fileName);
     atomicWrite(file, exported.markdown);
     return { ...exported, path: file };
+  });
+
+  // 标签统计：基于当前笔记集合计算每个标签出现次数。
+  function tagStats(notes) {
+    const counts = new Map();
+    for (const note of notes) {
+      for (const tag of (note.tags ?? [])) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      }
+    }
+    return [...counts.entries()].map(([tag, count]) => ({ tag, count })).sort((a, b) => a.tag.localeCompare(b.tag));
+  }
+  // 与架构规格对齐的 Tauri 风格 Command 名称：前端与 smoke runner 可直接按 create_note/update_note 调用。
+  register('list_notes', () => ({ notes: snapshot().notes }));
+  register('filter_notes_by_tag', input => {
+    const tag = String(input?.tag ?? '');
+    const notes = snapshot().notes.filter(note => (note.tags ?? []).includes(tag));
+    return { notes };
+  });
+  register('get_all_tags', () => ({ tags: tagStats(snapshot().notes) }));
+  registerWrite('create_note', 'create', input => {
+    // 超长标题按规格截断至 200 字符，而非直接拒绝；空标题仍拒绝。
+    const title = typeof input?.title === 'string' ? input.title.trim().slice(0, TITLE_LIMIT) : input?.title;
+    const note = store.createNote({ title, body: input?.body, source: { kind: 'manual' }, tags: input?.tags });
+    return { note, ...snapshot() };
+  });
+  registerWrite('update_note', 'update', input => {
+    const title = typeof input?.title === 'string' ? input.title.trim().slice(0, TITLE_LIMIT) : input?.title;
+    const note = store.updateNote(input.id, { title, body: input?.body, tags: input?.tags });
+    return { note, ...snapshot() };
+  });
+  registerWrite('delete_note', 'delete', input => {
+    store.deleteNote(input.id);
+    return { deleted: true, id: input.id, ...snapshot() };
   });
 
   // 一次性整理：只返回预览，绝不改写笔记正文，

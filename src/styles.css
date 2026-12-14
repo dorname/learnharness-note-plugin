@@ -326,6 +326,48 @@
   justify-self: end;
 }
 
+/* 标签云：位于列表栏下方，支持换行与激活态。 */
+.nt-tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.nt-tag {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.nt-tag:hover {
+  opacity: 1;
+  border-color: var(--foreground);
+}
+
+.nt-tag-active {
+  background: var(--foreground);
+  color: var(--background);
+  border-color: var(--foreground);
+  opacity: 1;
+}
+
+/* 编辑器标签输入框：紧跟标题框，宽度自适应。 */
+.nt-tags-input {
+  min-width: 120px;
+  flex: 1 1 auto;
+}
+
+.nt-editor-bar {
+  justify-content: flex-start;
+}
+
 /* 只有多行输入框才需要最小高度与纵向拉伸；单行 input/select 保持单行排版 */
 textarea.nt-input {
   min-height: 96px;

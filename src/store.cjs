@@ -10,6 +10,8 @@ const NOTES_FILE = 'notes.jsonl';
 const FOLDERS_FILE = 'folders.json';
 const TITLE_LIMIT = 200;
 const BODY_LIMIT = 50000;
+// 标签格式：以 # 开头，后续 1-29 个字符，仅允许字母、数字、中文、下划线、连字符；总长度不超过 30。
+const TAG_PATTERN = /^#[\p{L}\p{N}_-]{1,29}$/u;
 
 const fail = message => { throw new Error(message); };
 const text = (value, label, limit) => {
@@ -24,6 +26,18 @@ const bodyText = (value, limit) => {
   if (value.length > limit) fail(`Body must be at most ${limit} characters.`);
   return value;
 };
+// 标签校验：必须是字符串数组，每个元素符合 TAG_PATTERN；非法时抛错。
+function tagList(value) {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) fail('Tags must be an array.');
+  for (const tag of value) {
+    if (typeof tag !== 'string' || !TAG_PATTERN.test(tag)) {
+      fail('Invalid tag: each tag must start with # and contain 1-30 letters, digits, Chinese, _ or -.');
+    }
+  }
+  return value;
+}
+
 
 // 原子替换写：先写同目录临时文件并 fsync，再 rename 覆盖目标。
 // options.beforeRename 用于故障注入：注入点位于「临时文件已落盘」与「rename」之间，
@@ -115,11 +129,15 @@ function openStore(directory, options = {}) {
   const ledgerFile = path.join(directory, NOTES_FILE);
   const foldersFile = path.join(directory, FOLDERS_FILE);
 
-  // 读侧归一化：指向已删除文件夹的悬空 folder_id 一律视为未归类
+  // 读侧归一化：指向已删除文件夹的悬空 folder_id 一律视为未归类；缺失 tags 字段补空数组。
   function notes() {
     const rows = readLedger(ledgerFile);
     const known = new Set(folders().map(folder => folder.id));
-    return rows.map(row => (row.folder_id && !known.has(row.folder_id) ? { ...row, folder_id: null } : row));
+    return rows.map(row => ({
+      ...row,
+      tags: Array.isArray(row.tags) ? row.tags : [],
+      folder_id: (row.folder_id && !known.has(row.folder_id)) ? null : row.folder_id,
+    }));
   }
   function folders() { return readFolders(foldersFile).folders; }
   function note(id) {
@@ -143,10 +161,11 @@ function openStore(directory, options = {}) {
     const title = text(input?.title, 'Title', TITLE_LIMIT).trim();
     const body = bodyText(input?.body, BODY_LIMIT);
     const source = noteSource(input?.source);
+    const tags = tagList(input?.tags);
     const folderId = input?.folder_id === undefined || input?.folder_id === null ? null : text(input.folder_id, 'Folder ID', 200);
     if (folderId && !folders().some(folder => folder.id === folderId)) fail('Folder not found.');
     const now = new Date().toISOString();
-    const row = { id: randomUUID(), title, body, created_at: now, updated_at: now, folder_id: folderId, tags: [], source };
+    const row = { id: randomUUID(), title, body, created_at: now, updated_at: now, folder_id: folderId, tags, source };
     append(row);
     return row;
   }
@@ -155,6 +174,7 @@ function openStore(directory, options = {}) {
     const next = { ...current };
     if (patch.title !== undefined) next.title = text(patch.title, 'Title', TITLE_LIMIT).trim();
     if (patch.body !== undefined) next.body = bodyText(patch.body, BODY_LIMIT);
+    if (patch.tags !== undefined) next.tags = tagList(patch.tags);
     if (patch.folder_id !== undefined) {
       if (patch.folder_id === null) next.folder_id = null;
       else {
@@ -163,9 +183,9 @@ function openStore(directory, options = {}) {
         next.folder_id = folderId;
       }
     }
-    // 只有标题或正文真的变了才推进更新时间：调整归属（移入文件夹）不是内容改动，
+    // 只有标题、正文或标签真的变了才推进更新时间：调整归属（移入文件夹）不是内容改动，
     // 无谓前移会让笔记在按更新时间倒序的列表里无端跳到首位。
-    const contentChanged = next.title !== current.title || next.body !== current.body;
+    const contentChanged = next.title !== current.title || next.body !== current.body || JSON.stringify(next.tags) !== JSON.stringify(current.tags);
     next.updated_at = contentChanged ? new Date().toISOString() : current.updated_at;
     append(next);
     return next;

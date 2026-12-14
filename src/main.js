@@ -136,11 +136,16 @@ export function activate(ctx, options = {}) {
   let selectedFolderId = null, selectedNoteId = null;
   // 搜索关键词与来源筛选属于插件级状态：视图重挂载后仍然保留。
   let searchText = '', sourceFilter = 'all';
+  // 标签筛选：null 表示「全部」，字符串表示当前激活标签。
+  let selectedTag = null;
+  // 运行时已见过的标签集合：计数归零后仍在云中保留显示为 0。
+  const knownTags = new Set();
   const expanded = new Set();
-  // 编辑态：正文草稿、标题草稿与保存状态都是「当前选中笔记」的属性，跨视图重挂载保留。
+  // 编辑态：正文草稿、标题草稿、标签草稿与保存状态都是「当前选中笔记」的属性，跨视图重挂载保留。
   let editing = false;
   let draft = '', draftFor = null;
   let titleValue = '', titleFor = null, titleTouched = false;
+  let tagsValue = '', tagsFor = null, tagsTouched = false;
   let saveState = 'idle';
   let autosaveTimer = null;
   // 需要聚焦编辑区的笔记 id：跨入口的「立即新建」用它把焦点交给编辑区。
@@ -151,6 +156,7 @@ export function activate(ctx, options = {}) {
   let focusAfterDialog = null;
   // 当前编辑区的标题输入框：自动补全落库后要把它同步成补全结果。
   let editorTitleInput = null;
+  let editorTagsInput = null;
   // 离开/切换流程进行中：进行中的重复触发一律忽略。
   let switching = false;
   // 同一笔记的落库串行化：进行中的 promise 会被下一次写入等待，杜绝并发乱序覆盖。
@@ -250,11 +256,12 @@ export function activate(ctx, options = {}) {
     const ids = descendantIds(folderId, state.folders);
     return state.notes.filter(note => note.folder_id && ids.has(note.folder_id)).length;
   }
-  // 列表可见集合：当前文件夹（含全部子孙）∩ 搜索关键词 ∩ 来源筛选。
+  // 列表可见集合：当前文件夹（含全部子孙）∩ 搜索关键词 ∩ 来源筛选 ∩ 标签筛选。
   function visibleNotes(state) {
     const query = searchText.trim().toLowerCase();
     let notes = state.notes.filter(note => {
       if (sourceFilter !== 'all' && (note.source?.kind ?? 'manual') !== sourceFilter) return false;
+      if (selectedTag !== null && !(note.tags ?? []).includes(selectedTag)) return false;
       if (!query) return true;
       const haystack = [note.title, note.body, note.source?.session_title].map(value => String(value ?? '')).join('\n').toLowerCase();
       return haystack.includes(query);
@@ -274,24 +281,30 @@ export function activate(ctx, options = {}) {
   const selectedNote = state => state.notes.find(note => note.id === selectedNoteId) ?? null;
   // 当前笔记的可见正文：有草稿时用草稿，否则用账本正文。
   const bodyOf = note => draftFor === note.id ? draft : String(note.body ?? '');
+  // 当前笔记的可见标签：草稿优先；输入框用空格/逗号分隔的字符串表示。
+  const tagsOf = note => {
+    if (tagsFor === note.id) return parseTags(tagsValue);
+    return Array.isArray(note.tags) ? note.tags : [];
+  };
+  function parseTags(text) {
+    return String(text ?? '').split(/[\s,]+/).map(item => item.trim()).filter(item => /^#[\p{L}\p{N}_-]{1,29}$/u.test(item));
+  }
 
   // 标题解析（唯一入口）：标题框去首尾空白后非空则用它；
-  // 为空（用户清空或未改写）时，账本标题非占位就保留账本标题，
-  // 否则取正文首个非空行补全；仍为空则用 Untitled（绝不落库空白标题）。
+  // 为空时取正文首个非空行（去掉 Markdown 标题标记）补全；仍为空则返回空串，
+  // 由落库逻辑按「标题不能为空」拦截。
   function resolveTitle(note) {
     const typed = String(titleValue ?? '').trim();
     if (typed) return typed;
-    const ledger = String(note.title ?? '').trim();
-    if (ledger && ledger !== UNTITLED) return ledger;
-    const derived = firstLineTitle(bodyOf(note));
-    return derived || UNTITLED;
+    return firstLineTitle(bodyOf(note));
   }
-  // 某条笔记相对账本是否有未落库的改动（标题按归一后的解析值比较）。
+  // 某条笔记相对账本是否有未落库的改动（标题按归一后的解析值比较，标签按解析后数组比较）。
   function dirtyFor(noteId) {
     const note = snapshot.notes.find(item => item.id === noteId);
     if (!note) return false;
     const title = resolveTitle(note);
-    return bodyOf(note) !== String(note.body ?? '') || title !== String(note.title ?? '').trim();
+    const tags = tagsOf(note);
+    return bodyOf(note) !== String(note.body ?? '') || title !== String(note.title ?? '').trim() || JSON.stringify(tags) !== JSON.stringify(note.tags ?? []);
   }
   // 当前选中笔记是否存在未落库的改动。
   function dirtyState() {
@@ -313,7 +326,21 @@ export function activate(ctx, options = {}) {
     if (!note) return false;
     const body = bodyOf(note);
     const title = resolveTitle(note);
-    const unchanged = body === String(note.body ?? '') && title === String(note.title ?? '').trim();
+    const tags = tagsOf(note);
+    // 标题为空：阻止保存并提示；正文也为空时删除这条空白笔记，避免列表里残留无内容条目。
+    if (!title) {
+      showEditorError('标题不能为空');
+      if (!body.trim()) {
+        try {
+          const updated = await ctx.call('notes.delete', { id: noteId });
+          if (!ctx.signal.aborted) publish({ notes: updated.notes, folders: updated.folders });
+        } catch {
+          // 删除失败不阻塞：错误提示已展示。
+        }
+      }
+      return false;
+    }
+    const unchanged = body === String(note.body ?? '') && title === String(note.title ?? '').trim() && JSON.stringify(tags) === JSON.stringify(note.tags ?? []);
     // 草稿与账本一致：不写账本。没有改动就不该产生冗余账本行、
     // 也不该把 updated_at 前移（那会让笔记在按更新时间倒序的列表里跳到顶部）。
     if (unchanged) {
@@ -322,12 +349,20 @@ export function activate(ctx, options = {}) {
     }
     if (!persistOptions.silent) { saveState = 'saving'; renderSaveState(); }
     try {
-      const updated = await ctx.call('notes.update', { id: noteId, title, body });
+      const updated = await ctx.call('notes.update', { id: noteId, title, body, tags });
       publish({ notes: updated.notes, folders: updated.folders });
       // 落库标题回填标题框：用户正在输入时不覆盖他正在写的内容。
       if (!titleTouched && titleFor === noteId && titleValue.trim() !== title) {
         titleValue = title;
         if (editorTitleInput) editorTitleInput.value = title;
+      }
+      // 落库标签回填标签框：用户正在输入时不覆盖。
+      if (!tagsTouched && tagsFor === noteId) {
+        const serialized = tags.join(' ');
+        if (tagsValue !== serialized) {
+          tagsValue = serialized;
+          if (editorTagsInput) editorTagsInput.value = serialized;
+        }
       }
       // 保存期间又有新输入 → 保持未保存并继续安排自动保存，不得误显「Saved」。
       if (!persistOptions.silent) settleSaveState(noteId);
@@ -533,13 +568,14 @@ export function activate(ctx, options = {}) {
   // 立即新建：直接落一条空正文笔记并进入编辑态，不再弹新建表单对话框。
   async function createNoteImmediately() {
     try {
-      const created = await ctx.call('notes.create', { title: UNTITLED, body: '', source: { kind: 'manual' }, folderId: selectedFolderId });
+      const created = await ctx.call('notes.create', { title: UNTITLED, body: '', source: { kind: 'manual' }, folderId: selectedFolderId, tags: [] });
       if (ctx.signal.aborted) return;
       selectedNoteId = created.note.id;
       editing = true;
       draft = ''; draftFor = created.note.id;
       // 新笔记的标题框留空（占位提示 Untitled）：未改写时按默认标题规则自动补全。
       titleValue = ''; titleFor = created.note.id; titleTouched = false;
+      tagsValue = ''; tagsFor = created.note.id; tagsTouched = false;
       saveState = 'idle';
       focusTarget = created.note.id;
       publish({ notes: created.notes, folders: created.folders });
@@ -603,7 +639,10 @@ export function activate(ctx, options = {}) {
       button(actions, 'Delete note', run(async () => {
         const updated = await ctx.call('notes.delete', { id: note.id });
         if (ds.aborted) return;
-        if (selectedNoteId === note.id) selectedNoteId = null;
+        if (selectedNoteId === note.id) {
+          // 删除后自动选中列表中的下一条笔记（更新时间倒序的第一条），没有则清空。
+          selectedNoteId = updated.notes[0]?.id ?? null;
+        }
         publish({ notes: updated.notes, folders: updated.folders });
         close();
       }), ds, { variant: 'destructive' });
@@ -718,8 +757,10 @@ export function activate(ctx, options = {}) {
     treeSlot.setAttribute('aria-label', 'Folders'); listSlot.setAttribute('aria-label', 'Notes');
     // 列表栏：新建按钮、搜索框与来源筛选器常驻，不随列表重绘被销毁。
     const listBar = el('div', 'nt-list-bar');
+    const tagCloud = el('div', 'nt-tag-cloud');
+    tagCloud.setAttribute('aria-label', 'Tag cloud');
     const listRoot = el('div', 'nt-list-root');
-    listSlot.append(listBar, listRoot);
+    listSlot.append(listBar, tagCloud, listRoot);
     body.append(treeSlot, listSlot, editorSlot);
     root.append(toolbar, error, body); container.append(root);
 
@@ -751,13 +792,39 @@ export function activate(ctx, options = {}) {
     selectDefault(sourceSelect, sourceFilter);
     sourceSelect.addEventListener('change', () => { sourceFilter = sourceSelect.value; renderList(snapshot); }, { signal });
     listBar.append(searchInput, sourceSelect);
-    // 一键清空筛选：搜索关键词与来源筛选同时复位。
+    // 一键清空筛选：搜索关键词、来源筛选与标签筛选同时复位。
     function clearFilters() {
-      searchText = ''; sourceFilter = 'all';
+      searchText = ''; sourceFilter = 'all'; selectedTag = null;
       searchInput.value = ''; selectDefault(sourceSelect, 'all');
       renderList(snapshot);
     }
 
+    // 标签云：统计所有笔记的标签计数，支持单选与清除；计数归零的标签仍保留。
+    function tagStats(state) {
+      const counts = new Map();
+      for (const note of state.notes) {
+        for (const tag of (note.tags ?? [])) {
+          counts.set(tag, (counts.get(tag) ?? 0) + 1);
+          knownTags.add(tag);
+        }
+      }
+      return counts;
+    }
+    function renderTagCloud(state) {
+      tagCloud.replaceChildren();
+      const counts = tagStats(state);
+      const allButton = el('button', `nt-tag ${selectedTag === null ? 'nt-tag-active' : ''}`, `全部 (${state.notes.length})`);
+      allButton.setAttribute('aria-label', '全部');
+      allButton.addEventListener('click', () => { selectedTag = null; renderList(snapshot); }, { signal });
+      tagCloud.append(allButton);
+      for (const tag of [...knownTags].sort((a, b) => a.localeCompare(b))) {
+        const count = counts.get(tag) ?? 0;
+        const button = el('button', `nt-tag ${selectedTag === tag ? 'nt-tag-active' : ''}`, `${tag} (${count})`);
+        button.setAttribute('aria-label', tag);
+        button.addEventListener('click', () => { selectedTag = tag; renderList(snapshot); }, { signal });
+        tagCloud.append(button);
+      }
+    }
     function renderTree(state) {
       const rows = [{
         key: 'folder:all',
@@ -791,13 +858,14 @@ export function activate(ctx, options = {}) {
       listScope = lifetime(signal);
       const listSignal = listScope.signal;
       listRoot.replaceChildren();
+      renderTagCloud(state);
       const visible = visibleNotes(state);
       if (!visible.length) {
-        // 三种空态：库为空给新建引导；搜索或筛选无匹配给清空入口；
+        // 三种空态：库为空给新建引导；搜索/来源/标签筛选无匹配给清空入口；
         // 选中文件夹为空时只提示「文件夹为空」，不出现清空筛选按钮。
-        const filtering = Boolean(searchText.trim()) || sourceFilter !== 'all';
+        const filtering = Boolean(searchText.trim()) || sourceFilter !== 'all' || selectedTag !== null;
         if (filtering) {
-          listRoot.append(el('p', 'nt-empty', 'No notes match the current search and source filter.'));
+          listRoot.append(el('p', 'nt-empty', 'No notes match the current filters.'));
           const clear = el('button', 'nt-link', 'Clear filters');
           clear.addEventListener('click', () => { clearFilters(); }, { signal: listSignal });
           listRoot.append(clear);
@@ -998,9 +1066,14 @@ export function activate(ctx, options = {}) {
       const editorSignal = editorScope.signal;
       editorKey = key;
       markdownHandle = null;
-      editorArea = null; saveStateLabel = null; refineButton = null; editorTitleInput = null;
-      // 换笔记时重置保存状态与内联错误：上一条笔记的状态不串台。
-      if (editorNoteId !== (note?.id ?? null)) { editorNoteId = note?.id ?? null; saveState = 'idle'; editorErrorText = ''; }
+      editorArea = null; saveStateLabel = null; refineButton = null; editorTitleInput = null; editorTagsInput = null;
+      // 换笔记时重置保存状态与内联错误：上一条笔记的状态不串台；
+      // 笔记被删除导致编辑区进入空态时，保留当前错误提示（如空标题）。
+      if (editorNoteId !== (note?.id ?? null)) {
+        editorNoteId = note?.id ?? null;
+        saveState = 'idle';
+        if (note) editorErrorText = '';
+      }
       // 归属栏随编辑区一起重建：先释放上一轮的归属控件。
       disposeMeta();
       editorRoot.replaceChildren();
@@ -1011,6 +1084,12 @@ export function activate(ctx, options = {}) {
       editorRoot.append(editorError);
       if (!note) {
         editorRoot.append(el('p', 'nt-empty', 'Select a note to read or edit it.'));
+        if (editorErrorText) {
+          const err = el('p', 'nt-editor-error');
+          err.setAttribute('role', 'alert');
+          err.textContent = editorErrorText;
+          editorRoot.prepend(err);
+        }
         return;
       }
       if (editing && draftFor !== note.id) { draft = String(note.body ?? ''); draftFor = note.id; }
@@ -1020,6 +1099,11 @@ export function activate(ctx, options = {}) {
         const ledger = String(note.title ?? '');
         titleValue = ledger === UNTITLED ? '' : ledger;
         titleFor = note.id; titleTouched = false;
+      }
+      // 标签草稿同样属于「当前选中笔记」：换笔记时取账本标签并以空格分隔显示。
+      if (tagsFor !== note.id) {
+        tagsValue = (note.tags ?? []).join(' ');
+        tagsFor = note.id; tagsTouched = false;
       }
       const bar = el('div', 'nt-editor-bar');
       const title = el('input', 'nt-title');
@@ -1032,6 +1116,14 @@ export function activate(ctx, options = {}) {
       title.addEventListener('input', () => { titleValue = title.value; titleTouched = true; markUnsaved(); }, { signal: editorSignal });
       editorTitleInput = title;
       bar.append(title);
+      // 标签输入框：用空格/逗号分隔，非法片段自动过滤，只保留合法标签。
+      const tagsInput = el('input', 'nt-tags-input');
+      tagsInput.setAttribute('aria-label', 'Note tags');
+      tagsInput.setAttribute('placeholder', 'Add tags separated by spaces');
+      tagsInput.value = tagsValue;
+      tagsInput.addEventListener('input', () => { tagsValue = tagsInput.value; tagsTouched = true; markUnsaved(); }, { signal: editorSignal });
+      editorTagsInput = tagsInput;
+      bar.append(tagsInput);
       // 保存状态标签：Unsaved / Saving… / Saved。
       const stateLabel = el('span', 'nt-save-state');
       stateLabel.setAttribute('aria-live', 'polite');

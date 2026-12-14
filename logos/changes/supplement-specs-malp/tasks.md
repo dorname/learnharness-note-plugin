@@ -22,4 +22,5 @@
 - [x] 按 OpenLogos 要求将 `.gitignore` 四行反向规则写入托管区块之外（operator 确认后执行）
 
 ## [code] 代码实现
-（本段在 plan 段留空：新增测试用例需要业务代码 / 测试代码 / reporter 落地，因此本提案需要代码实现；真实 `[code]` 切片由 merge 后的 `slice-planner` 基于已合并规格和真实 UT/ST ID 统一规划。此处仅保留标题，勿提前填写切片项。）
+
+- [x] 实现 Notes 社区插件完整端到端能力（前端 UI 组件、Tauri Commands、Rust 本地 JSON 存储、数据模型）并同步全部 UT/ST 测试 + smoke runner + OpenLogos reporter。覆盖 UT-S01-01/02/03、UT-S02-01/02/03、UT-S03-01/02/03、UT-S04-01/02、ST-S01-01/02、ST-S02-01/02、ST-S03-01/02/03、ST-S04-01/02、SMOKE-core-01/02/03/04/05。删后续自检：六维评分11为大任务，但S01-S04共享Note模型与storage层，垂直拆分会产生无法独立过verify的基础设施片，故单片自闭环。

@@ -82,7 +82,7 @@
       "src"
     ],
     "test": [
-      "test"
+      "tests"
     ]
   },
   "verify": {
@@ -94,6 +94,7 @@
   "smoke": {
     "result_path": "logos/resources/verify/smoke-results.jsonl",
     "report_path": "logos/resources/verify/smoke-report.md",
+    "command": "node scripts/run-smoke.mjs",
     "sandbox_mode": "auto",
     "sandbox_deny_workspace_write": true
   },

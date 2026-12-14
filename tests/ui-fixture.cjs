@@ -103,28 +103,33 @@ function backend() {
       this.calls.push([operation, input]);
       switch (operation) {
         case 'notes.list':
+        case 'list_notes':
           return { notes: sorted(), folders: [...state.folders] };
-        case 'notes.create': {
+        case 'notes.create':
+        case 'create_note': {
           const note = {
             id: `n${++counter}`, title: input.title, body: input.body,
-            created_at: now(), updated_at: now(), folder_id: input.folderId ?? null, tags: [],
+            created_at: now(), updated_at: now(), folder_id: input.folderId ?? null, tags: input.tags ?? [],
             source: input.source ?? { kind: 'manual' },
           };
           state.notes.push(note);
           return { note, notes: sorted(), folders: state.folders };
         }
-        case 'notes.update': {
+        case 'notes.update':
+        case 'update_note': {
           const note = state.notes.find(note => note.id === input.id);
           if (!note) throw new Error('Note not found.');
-          const before = { title: note.title, body: note.body };
+          const before = { title: note.title, body: note.body, tags: note.tags };
           if (input.title !== undefined) note.title = input.title;
           if (input.body !== undefined) note.body = input.body;
           if (input.folderId !== undefined) note.folder_id = input.folderId;
-          // 与真实账本一致：只有标题或正文变了才推进更新时间（仅调整归属不算内容改动）。
-          if (note.title !== before.title || note.body !== before.body) note.updated_at = now();
+          if (input.tags !== undefined) note.tags = input.tags;
+          // 与真实账本一致：只有标题、正文或标签变了才推进更新时间（仅调整归属不算内容改动）。
+          if (note.title !== before.title || note.body !== before.body || JSON.stringify(note.tags) !== JSON.stringify(before.tags)) note.updated_at = now();
           return { note, notes: sorted(), folders: state.folders };
         }
         case 'notes.delete':
+        case 'delete_note':
           state.notes = state.notes.filter(note => note.id !== input.id);
           return { deleted: true, id: input.id, notes: sorted(), folders: state.folders };
         case 'notes.folder.create': {
@@ -155,10 +160,20 @@ function backend() {
         case 'notes.export':
           return { fileName: 'note.md', markdown: '---\n---\n', path: '/tmp/note.md' };
         case 'notes.session.exists':
-          // 会话存在性：state.sessions 为会话 ID 集合时按集合判定，未配置时一律放行。
           return { exists: state.sessions ? state.sessions.has(input?.session_id) : true };
         case 'notes.refine':
           return { id: input.id, original: 'Original body.', refined: 'Refined body.' };
+        case 'get_all_tags': {
+          const counts = new Map();
+          for (const note of state.notes) {
+            for (const tag of note.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+          }
+          return { tags: [...counts.entries()].map(([tag, count]) => ({ tag, count })).sort((a, b) => a.tag.localeCompare(b.tag)) };
+        }
+        case 'filter_notes_by_tag': {
+          const tag = String(input?.tag ?? '');
+          return { notes: sorted().filter(note => (note.tags ?? []).includes(tag)) };
+        }
         default:
           throw new Error(`Unknown operation: ${operation}`);
       }

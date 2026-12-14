@@ -1,0 +1,37 @@
+{
+  "slices": [
+    {
+      "slice_id": "slice-01-full-notes-plugin",
+      "task_text": "实现 Notes 社区插件完整端到端能力（前端 UI 组件、Tauri Commands、Rust 本地 JSON 存储、数据模型）并同步全部 UT/ST 测试 + smoke runner + OpenLogos reporter。覆盖 UT-S01-01/02/03、UT-S02-01/02/03、UT-S03-01/02/03、UT-S04-01/02、ST-S01-01/02、ST-S02-01/02、ST-S03-01/02/03、ST-S04-01/02、SMOKE-core-01/02/03/04/05。删后续自检：六维评分11为大任务，但S01-S04共享Note模型与storage层，垂直拆分会产生无法独立过verify的基础设施片，故单片自闭环。",
+      "owned_test_ids": [
+        "UT-S01-01", "UT-S01-02", "UT-S01-03",
+        "UT-S02-01", "UT-S02-02", "UT-S02-03",
+        "UT-S03-01", "UT-S03-02", "UT-S03-03",
+        "UT-S04-01", "UT-S04-02",
+        "ST-S01-01", "ST-S01-02",
+        "ST-S02-01", "ST-S02-02",
+        "ST-S03-01", "ST-S03-02", "ST-S03-03",
+        "ST-S04-01", "ST-S04-02",
+        "SMOKE-core-01", "SMOKE-core-02", "SMOKE-core-03", "SMOKE-core-04", "SMOKE-core-05"
+      ],
+      "runner_selectors": [
+        "UT-S01-01", "UT-S01-02", "UT-S01-03",
+        "UT-S02-01", "UT-S02-02", "UT-S02-03",
+        "UT-S03-01", "UT-S03-02", "UT-S03-03",
+        "UT-S04-01", "UT-S04-02",
+        "ST-S01-01", "ST-S01-02",
+        "ST-S02-01", "ST-S02-02",
+        "ST-S03-01", "ST-S03-02", "ST-S03-03",
+        "ST-S04-01", "ST-S04-02",
+        "SMOKE-core-01", "SMOKE-core-02", "SMOKE-core-03", "SMOKE-core-04", "SMOKE-core-05"
+      ],
+      "spec_targets": [
+        "logos/resources/test/core-S01-test-cases.md",
+        "logos/resources/test/core-S02-test-cases.md",
+        "logos/resources/test/core-S03-test-cases.md",
+        "logos/resources/test/core-S04-test-cases.md",
+        "logos/resources/test/smoke/core-smoke.md"
+      ]
+    }
+  ]
+}
