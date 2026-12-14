@@ -76,3 +76,17 @@ ACK(done): deltas/prd/1-product-requirements/core-01-requirements.md 已产出�
 CLAIM(执行(claude)): 1797252379
 ACK(done): deltas/prd/2-product-design/1-feature-specs/core-02-feature-specs.md 已产出；文件非空、change-lint 通过、覆盖 S01-S04 功能点/输入/输出/异常边界 —— 执行(claude)
 审查结论(通过): 复验文件含 S01-S04 四场景完整功能规格与异常边界表，change-lint 通过 —— 监督(claude)
+
+### 6. 产出低保真页面原型 core-03-prototype.html
+- 派单: 监督(claude)
+- 预算档: M
+- 任务书: 按 OpenLogos product-designer / ui-ux-pro-max Skill 步骤，基于 core-02-feature-specs.md 产出 deltas/prd/2-product-design/2-page-design/core-03-prototype.html，覆盖笔记主窗口信息架构与 S01-S04 关键流程。
+- 验收: 文件 deltas/prd/2-product-design/2-page-design/core-03-prototype.html 存在且为合法 HTML（python3 -c "from html.parser import HTMLParser; HTMLParser().feed(open('deltas/prd/2-product-design/2-page-design/core-03-prototype.html').read())" 不抛异常）；openlogos change-lint 通过；文件内可 grep 到 S01、S02、S03、S04 每个场景至少一次。
+- 优先级: P0
+- 依赖: #5
+- 里程碑: M2
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797252474
+ACK(done): core-03-prototype.html 已产出；HTML 经 Python HTMLParser 解析无异常、change-lint 通过、文件内可 grep 到 S01-S04 各至少一次 —— 执行(claude)
+审查结论(通过): 复验 HTML 合法、含 S01-S04 场景标注、覆盖主窗口信息架构与核心操作入口 —— 监督(claude)
