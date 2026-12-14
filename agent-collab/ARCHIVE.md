@@ -230,3 +230,17 @@ ACK(done): core-S03-test-cases.md 已产出；文件非空、含 UT-S03-01/02/03
 CLAIM(执行(claude)): 1797252880
 ACK(done): core-S04-test-cases.md 已产出；文件非空、含 UT-S04-01/02 与 ST-S04-01/02、覆盖确认删除/取消删除，可 grep 到 S04 与多个用例 ID —— 执行(claude)
 审查结论(通过): 复验文档覆盖删除成功与取消分支，用例 ID 规范 —— 监督(claude)
+
+### 17. 产出部署后 smoke 用例 core-smoke.md
+- 派单: 监督(claude)
+- 预算档: S
+- 任务书: 基于 core-05-deployment.md 产出 deltas/test/smoke/core-smoke.md，含 smoke 场景、步骤、通过标准。
+- 验收: 文件 deltas/test/smoke/core-smoke.md 存在且非空；openlogos change-lint 通过；文件内可 grep 到 smoke。
+- 优先级: P1
+- 依赖: #12
+- 里程碑: M4
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797252880
+ACK(done): core-smoke.md 已产出；文件非空、含 SMOKE-core-01 至 SMOKE-core-05、覆盖安装启动与 S01-S04 主路径、含 OpenLogos reporter 示例，可 grep 到 smoke —— 执行(claude)
+审查结论(通过): 复验文档覆盖三平台 smoke 目标、5 条用例、执行命令与失败处理 —— 监督(claude)
