@@ -90,3 +90,17 @@ ACK(done): deltas/prd/2-product-design/1-feature-specs/core-02-feature-specs.md 
 CLAIM(执行(claude)): 1797252474
 ACK(done): core-03-prototype.html 已产出；HTML 经 Python HTMLParser 解析无异常、change-lint 通过、文件内可 grep 到 S01-S04 各至少一次 —— 执行(claude)
 审查结论(通过): 复验 HTML 合法、含 S01-S04 场景标注、覆盖主窗口信息架构与核心操作入口 —— 监督(claude)
+
+### 7. 产出技术架构文档 core-04-architecture.md
+- 派单: 监督(claude)
+- 预算档: M
+- 任务书: 按 OpenLogos architecture-designer Skill 步骤，基于 core-01-requirements.md 产出 deltas/prd/3-technical-plan/1-architecture/core-04-architecture.md，含技术选型、模块划分、数据模型与接口约定。
+- 验收: 文件 deltas/prd/3-technical-plan/1-architecture/core-04-architecture.md 存在且非空；openlogos change-lint 通过；文件内可 grep 到 S01、S02、S03、S04。
+- 优先级: P0
+- 依赖: #4
+- 里程碑: M2
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797252552
+ACK(done): core-04-architecture.md 已产出；文件非空、change-lint 通过、含 Tauri 技术选型/模块划分/数据模型/Tauri Commands 接口/非功能设计、可 grep 到 S01-S04 —— 执行(claude)
+审查结论(通过): 复验文档覆盖技术选型理由、模块图、数据模型、Command 接口与非功能约束，S01-S04 均有对应 —— 监督(claude)
