@@ -104,3 +104,17 @@ ACK(done): core-03-prototype.html 已产出；HTML 经 Python HTMLParser 解析�
 CLAIM(执行(claude)): 1797252552
 ACK(done): core-04-architecture.md 已产出；文件非空、change-lint 通过、含 Tauri 技术选型/模块划分/数据模型/Tauri Commands 接口/非功能设计、可 grep 到 S01-S04 —— 执行(claude)
 审查结论(通过): 复验文档覆盖技术选型理由、模块图、数据模型、Command 接口与非功能约束，S01-S04 均有对应 —— 监督(claude)
+
+### 8. 产出 S01 创建笔记场景时序图 core-S01-create-note.md
+- 派单: 监督(claude)
+- 预算档: S
+- 任务书: 按 OpenLogos scenario-architect Skill 步骤，基于 core-04-architecture.md 与 core-02-feature-specs.md 产出 deltas/prd/3-technical-plan/2-scenario-implementation/core-S01-create-note.md，含 Mermaid 时序图与 GIVEN/WHEN/THEN 验收。
+- 验收: 文件 deltas/prd/3-technical-plan/2-scenario-implementation/core-S01-create-note.md 存在且非空；openlogos change-lint 通过；文件内可 grep 到 ```mermaid 与 S01。
+- 优先级: P1
+- 依赖: #5, #7
+- 里程碑: M3
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797252630
+ACK(done): core-S01-create-note.md 已产出；文件非空、含 Mermaid 时序图、场景目标/参与者/前后置/步骤说明/异常边界/追溯齐全，可 grep 到 S01 —— 执行(claude)
+审查结论(通过): 复验文档结构符合 canonical 场景模板，时序图含用户/前端/Rust/存储四参与者，S01 可追溯 —— 监督(claude)
