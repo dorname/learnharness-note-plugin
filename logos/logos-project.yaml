@@ -1,0 +1,57 @@
+project:
+  name: notes
+  description: ""
+  methodology: OpenLogos
+tech_stack: {}
+scenario_counter:
+  next_id: 5
+modules:
+  - id: core
+    name: 核心功能
+    lifecycle: launched
+    bootstrap: adopted
+    baseline_seed_state: required
+    skip_phases:
+      - api
+      - database
+      - scenario
+    deployment_required: true
+    product_type: desktop
+deployment_gates:
+  core:
+    deployment_required: true
+    smoke_required: true
+    environments:
+      - staging
+resource_index:
+  - path: logos/resources/prd/1-product-requirements/core-01-requirements.md
+    desc: Notes 社区插件产品需求文档。涉及产品定位、目标用户、痛点、场景总览、S01-S04 验收条件时必读。
+  - path: logos/resources/prd/2-product-design/1-feature-specs/core-02-feature-specs.md
+    desc: Notes 社区插件功能规格文档。涉及 S01-S04 功能点、输入输出、异常边界与界面信息架构时必读。
+  - path: logos/resources/prd/2-product-design/2-page-design/core-03-prototype.html
+    desc: Notes 社区插件桌面端低保真页面原型。涉及主窗口布局、信息架构与核心操作流程确认时必读。
+  - path: logos/resources/prd/3-technical-plan/1-architecture/core-04-architecture.md
+    desc: Notes 社区插件技术架构设计。涉及 Tauri 技术选型、模块划分、数据模型、Tauri Commands 接口与非功能约束时必读。
+  - path: logos/resources/prd/3-technical-plan/2-scenario-implementation/core-S01-create-note.md
+    desc: S01 创建笔记场景时序图与验收条件。
+  - path: logos/resources/prd/3-technical-plan/2-scenario-implementation/core-S02-edit-note.md
+    desc: S02 编辑并保存笔记场景时序图与验收条件。
+  - path: logos/resources/prd/3-technical-plan/2-scenario-implementation/core-S03-browse-notes.md
+    desc: S03 按标签浏览笔记场景时序图与验收条件。
+  - path: logos/resources/prd/3-technical-plan/2-scenario-implementation/core-S04-delete-note.md
+    desc: S04 删除笔记场景时序图与验收条件。
+  - path: logos/resources/prd/3-technical-plan/3-deployment/core-05-deployment.md
+    desc: Notes 社区插件部署方案与 smoke 策略。涉及桌面端打包、发布流程、回滚与 smoke 用例时必读。
+  - path: logos/resources/test/core-S01-test-cases.md
+    desc: S01 创建笔记的单元测试与场景测试用例。
+  - path: logos/resources/test/core-S02-test-cases.md
+    desc: S02 编辑保存笔记的单元测试与场景测试用例。
+  - path: logos/resources/test/core-S03-test-cases.md
+    desc: S03 按标签浏览笔记的单元测试与场景测试用例。
+  - path: logos/resources/test/core-S04-test-cases.md
+    desc: S04 删除笔记的单元测试与场景测试用例。
+  - path: logos/resources/test/smoke/core-smoke.md
+    desc: Notes 社区插件部署后 smoke 测试用例。
+conventions:
+  - 遵循 OpenLogos 三层推进模型（Why → What → How）
+  - 每次变更必须先创建 logos/changes/ 变更提案

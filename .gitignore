@@ -3,3 +3,17 @@ node_modules/
 dist/
 build/
 data/
+
+# >>> openlogos managed >>>
+# 由 openlogos 维护，请用 `openlogos ignore` 修改；区块外内容不会被改动
+logos/.openlogos-runtime/
+logos/.openlogos-guard
+.worktrees/
+coverage/
+# <<< openlogos managed <<<
+
+# MALP 协议资产反向规则（必须在 OpenLogos 托管区块之外）
+agent-collab/*
+!agent-collab/ARCHIVE.md
+!agent-collab/scripts/
+!agent-collab/templates/

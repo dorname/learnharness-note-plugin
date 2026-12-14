@@ -1,0 +1,54 @@
+{
+  "project": "notes",
+  "product_type": "desktop",
+  "generated_by": "ui-ux-pro-max",
+  "generated_at": "2026-12-13T04:30:00Z",
+  "style": {
+    "name": "Micro-interactions",
+    "keywords": ["small animations", "gesture-based", "tactile feedback", "subtle animations", "contextual interactions", "responsive"],
+    "best_for": ["mobile apps", "touchscreen UIs", "productivity tools", "consumer apps", "interactive components"],
+    "performance": "Excellent",
+    "accessibility": "Good"
+  },
+  "pattern": {
+    "name": "Minimal Single Column",
+    "description": "Single CTA focus, large typography, lots of whitespace, no nav clutter."
+  },
+  "colors": {
+    "primary": "#0D9488",
+    "secondary": "#14B8A6",
+    "cta": "#F97316",
+    "background": "#F0FDFA",
+    "text": "#134E4A",
+    "success": "#22C55E",
+    "error": "#EF4444",
+    "warning": "#F59E0B",
+    "notes": "Teal focus + action orange"
+  },
+  "typography": {
+    "primary_font": "Inter",
+    "fallback_font": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "mood": ["minimal", "clean", "swiss", "functional", "neutral", "professional"],
+    "weights": [300, 400, 500, 600, 700]
+  },
+  "effects": {
+    "hover_duration_ms": 150,
+    "micro_animation_duration_ms": 75,
+    "gesture_support": true,
+    "loading_spinners": true,
+    "state_animations": ["success", "error"]
+  },
+  "anti_patterns": [
+    "Complex onboarding",
+    "Slow performance"
+  ],
+  "checklist": [
+    "No emojis as icons (use SVG: Heroicons/Lucide)",
+    "cursor-pointer on all clickable elements",
+    "Hover states with smooth transitions (150-300ms)",
+    "Light mode: text contrast 4.5:1 minimum",
+    "Focus states visible for keyboard nav",
+    "prefers-reduced-motion respected",
+    "Responsive: 375px, 768px, 1024px, 1440px"
+  ]
+}
