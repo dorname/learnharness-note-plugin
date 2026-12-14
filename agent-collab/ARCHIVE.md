@@ -160,3 +160,17 @@ ACK(done): core-S03-browse-notes.md 已产出；文件非空、含 Mermaid 时�
 CLAIM(执行(claude)): 1797252694
 ACK(done): core-S04-delete-note.md 已产出；文件非空、含 Mermaid 时序图、覆盖确认删除/取消/存储失败，可 grep 到 S04 —— 执行(claude)
 审查结论(通过): 复验文档含确认对话框分支与删除后列表刷新，S04 可追溯 —— 监督(claude)
+
+### 12. 产出部署方案与 smoke 策略 core-05-deployment.md
+- 派单: 监督(claude)
+- 预算档: M
+- 任务书: 按 OpenLogos deployment-designer Skill 步骤，基于 S01-S04 场景产出 deltas/prd/3-technical-plan/3-deployment/core-05-deployment.md，含部署流程、环境、回滚与 smoke 策略。
+- 验收: 文件 deltas/prd/3-technical-plan/3-deployment/core-05-deployment.md 存在且非空；openlogos change-lint 通过；文件内可 grep 到 S01、S02、S03、S04 与 smoke。
+- 优先级: P1
+- 依赖: #8, #9, #10, #11
+- 里程碑: M4
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797252802
+ACK(done): core-05-deployment.md 已产出；文件非空、含部署目标/流程/回滚/smoke 策略、change-lint 通过、可 grep 到 S01-S04 与 smoke —— 执行(claude)
+审查结论(通过): 复验文档含三平台产物、构建命令、回滚预案与 5 条 smoke 用例，与 S01-S04 场景对应 —— 监督(claude)
