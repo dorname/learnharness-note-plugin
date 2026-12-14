@@ -216,3 +216,17 @@ ACK(done): core-S02-test-cases.md 已产出；文件非空、含 UT-S02-01/02/03
 CLAIM(执行(claude)): 1797252879
 ACK(done): core-S03-test-cases.md 已产出；文件非空、含 UT-S03-01/02/03 与 ST-S03-01/02/03、覆盖标签筛选/清除/空态，可 grep 到 S03 与多个用例 ID —— 执行(claude)
 审查结论(通过): 复验文档覆盖单标签筛选、清除筛选与无匹配空态，用例 ID 规范 —— 监督(claude)
+
+### 16. 产出 S04 测试用例 core-S04-test-cases.md
+- 派单: 监督(claude)
+- 预算档: S
+- 任务书: 按 OpenLogos test-writer Skill 步骤，基于 core-S04-delete-note.md 产出 deltas/test/core-S04-test-cases.md，含 UT/ST 用例 ID、前置、步骤、期望结果。
+- 验收: 文件 deltas/test/core-S04-test-cases.md 存在且非空；openlogos change-lint 通过；文件内可 grep 到 S04 与至少两个用例 ID（如 UT-S04 或 ST-S04）。
+- 优先级: P1
+- 依赖: #11
+- 里程碑: M4
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797252880
+ACK(done): core-S04-test-cases.md 已产出；文件非空、含 UT-S04-01/02 与 ST-S04-01/02、覆盖确认删除/取消删除，可 grep 到 S04 与多个用例 ID —— 执行(claude)
+审查结论(通过): 复验文档覆盖删除成功与取消分支，用例 ID 规范 —— 监督(claude)
