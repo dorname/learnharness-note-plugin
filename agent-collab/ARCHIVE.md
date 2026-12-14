@@ -146,3 +146,17 @@ ACK(done): core-S02-edit-note.md 已产出；文件非空、含 Mermaid 时序�
 CLAIM(执行(claude)): 1797252694
 ACK(done): core-S03-browse-notes.md 已产出；文件非空、含 Mermaid 时序图、覆盖标签筛选/清除/空态，可 grep 到 S03 —— 执行(claude)
 审查结论(通过): 复验文档含标签索引构建、筛选与清除流程，S03 可追溯 —— 监督(claude)
+
+### 11. 产出 S04 删除笔记场景时序图 core-S04-delete-note.md
+- 派单: 监督(claude)
+- 预算档: S
+- 任务书: 按 OpenLogos scenario-architect Skill 步骤，基于 core-04-architecture.md 与 core-02-feature-specs.md 产出 deltas/prd/3-technical-plan/2-scenario-implementation/core-S04-delete-note.md，含 Mermaid 时序图与 GIVEN/WHEN/THEN 验收。
+- 验收: 文件 deltas/prd/3-technical-plan/2-scenario-implementation/core-S04-delete-note.md 存在且非空；openlogos change-lint 通过；文件内可 grep 到 ```mermaid 与 S04。
+- 优先级: P1
+- 依赖: #5, #7
+- 里程碑: M3
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797252694
+ACK(done): core-S04-delete-note.md 已产出；文件非空、含 Mermaid 时序图、覆盖确认删除/取消/存储失败，可 grep 到 S04 —— 执行(claude)
+审查结论(通过): 复验文档含确认对话框分支与删除后列表刷新，S04 可追溯 —— 监督(claude)
