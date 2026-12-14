@@ -35,3 +35,17 @@ ACK(done): MALP 协议资产已完整铺设；agent-collab/ 四件套与 scripts
 CLAIM(执行(claude)): 1797250816
 ACK(done): AGENTS.md 与 CLAUDE.md 均已含 MALP malp/v1 注入段与主控协议声明；grep 验证通过 —— 执行(claude)
 审查结论(通过): 复验 grep 验证通过，注入段与主控协议声明完整 —— 监督(claude)
+
+### 3. 写入 .gitignore 四行反向规则
+- 派单: 监督(claude)
+- 预算档: S
+- 任务书: 在 .gitignore 的 OpenLogos 托管区块之外写入四行反向规则：agent-collab/*、!agent-collab/ARCHIVE.md、!agent-collab/scripts/、!agent-collab/templates/；写入前须 operator 确认。
+- 验收: .gitignore 中存在上述四行且位于 # <<< openlogos managed <<< 之后或 # >>> openlogos managed >>> 之前；git check-ignore -v agent-collab/ARCHIVE.md 与 agent-collab/scripts/malp 返回空，git check-ignore -v agent-collab/TASKS.md 返回非空。
+- 优先级: P0
+- 依赖: #1
+- 里程碑: M1
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797251396
+ACK(done): .gitignore 已写入四行反向规则，位于 OpenLogos 托管区块之外；git check-ignore 验证 ARCHIVE.md/scripts/templates 不被忽略、TASKS.md/NOTIFY.md 被忽略 —— 执行(claude)
+审查结论(通过): 复验 git check-ignore 输出与规则位置均正确 —— 监督(claude)
