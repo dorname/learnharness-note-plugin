@@ -188,3 +188,17 @@ ACK(done): core-05-deployment.md 已产出；文件非空、含部署目标/流�
 CLAIM(执行(claude)): 1797252879
 ACK(done): core-S01-test-cases.md 已产出；文件非空、含 UT-S01-01/02/03 与 ST-S01-01/02、OpenLogos reporter 示例，可 grep 到 S01 与多个用例 ID —— 执行(claude)
 审查结论(通过): 复验文档含 3 条 UT 与 2 条 ST，用例 ID 规范、可追溯 S01 —— 监督(claude)
+
+### 14. 产出 S02 测试用例 core-S02-test-cases.md
+- 派单: 监督(claude)
+- 预算档: S
+- 任务书: 按 OpenLogos test-writer Skill 步骤，基于 core-S02-edit-note.md 产出 deltas/test/core-S02-test-cases.md，含 UT/ST 用例 ID、前置、步骤、期望结果。
+- 验收: 文件 deltas/test/core-S02-test-cases.md 存在且非空；openlogos change-lint 通过；文件内可 grep 到 S02 与至少两个用例 ID（如 UT-S02 或 ST-S02）。
+- 优先级: P1
+- 依赖: #9
+- 里程碑: M4
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797252879
+ACK(done): core-S02-test-cases.md 已产出；文件非空、含 UT-S02-01/02/03 与 ST-S02-01/02、含自动保存防抖用例，可 grep 到 S02 与多个用例 ID —— 执行(claude)
+审查结论(通过): 复验文档覆盖手动保存、自动保存与空标题异常，用例 ID 规范 —— 监督(claude)
