@@ -49,3 +49,16 @@ ACK(done): AGENTS.md 与 CLAUDE.md 均已含 MALP malp/v1 注入段与主控协�
 CLAIM(执行(claude)): 1797251396
 ACK(done): .gitignore 已写入四行反向规则，位于 OpenLogos 托管区块之外；git check-ignore 验证 ARCHIVE.md/scripts/templates 不被忽略、TASKS.md/NOTIFY.md 被忽略 —— 执行(claude)
 审查结论(通过): 复验 git check-ignore 输出与规则位置均正确 —— 监督(claude)
+
+### 4. 产出 Phase 1 需求文档 core-01-requirements.md
+- 派单: 监督(claude)
+- 预算档: M
+- 任务书: 前置：operator 已批准 OpenLogos plan gate（openlogos status 显示 plan_approved=true）。按 OpenLogos prd-writer Skill 步骤，产出 deltas/prd/1-product-requirements/core-01-requirements.md，含产品定位、目标用户、痛点（P01/P02…）、场景总览、核心场景 S01-S04 的 GIVEN/WHEN/THEN 验收条件。
+- 验收: 文件 deltas/prd/1-product-requirements/core-01-requirements.md 存在且非空；cd /home/kyle/learnharness-note-plugin && openlogos change-lint 通过；文件内可 grep 到 S01、S02、S03、S04 与 GIVEN/WHEN/THEN 或其中文等价表述。
+- 优先级: P0
+- 里程碑: M1
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797251837
+ACK(done): deltas/prd/1-product-requirements/core-01-requirements.md 已产出；文件非空、openlogos change-lint 通过、可 grep 到 S01-S04 与 GIVEN/WHEN/THEN —— 执行(claude)
+审查结论(通过): 复验 change-lint exit 0，文件含产品定位、痛点 P01-P03、场景 S01-S04 及完整 GWT 验收条件 —— 监督(claude)
