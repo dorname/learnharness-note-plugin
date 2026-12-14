@@ -244,3 +244,16 @@ ACK(done): core-S04-test-cases.md 已产出；文件非空、含 UT-S04-01/02 �
 CLAIM(执行(claude)): 1797252880
 ACK(done): core-smoke.md 已产出；文件非空、含 SMOKE-core-01 至 SMOKE-core-05、覆盖安装启动与 S01-S04 主路径、含 OpenLogos reporter 示例，可 grep 到 smoke —— 执行(claude)
 审查结论(通过): 复验文档覆盖三平台 smoke 目标、5 条用例、执行命令与失败处理 —— 监督(claude)
+
+### 18. 更新 logos-project.yaml resource_index
+- 派单: 监督(claude)
+- 预算档: S
+- 任务书: 将本变更新增的全部规格文档路径追加到 logos/logos-project.yaml 的 resource_index，确保覆盖 Phase 1 PRD、Phase 2 设计、Phase 3 架构/场景/部署、测试用例与 smoke。
+- 验收: logos/logos-project.yaml 中 resource_index 包含新增 deltas 对应的目标 resources 路径（logos/resources/prd/1-product-requirements/core-01-requirements.md、2-product-design/1-feature-specs/core-02-feature-specs.md、2-product-design/2-page-design/core-03-prototype.html、3-technical-plan/1-architecture/core-04-architecture.md、3-technical-plan/2-scenario-implementation/core-S01-create-note.md、core-S02-edit-note.md、core-S03-browse-notes.md、core-S04-delete-note.md、3-technical-plan/3-deployment/core-05-deployment.md、test/core-S01-test-cases.md、core-S02-test-cases.md、core-S03-test-cases.md、core-S04-test-cases.md、test/smoke/core-smoke.md）；cd /home/kyle/learnharness-note-plugin && openlogos status 能索引到新资源且不报 missing。
+- 优先级: P2
+- 依赖: #6, #12, #13, #14, #15, #16, #17
+- 里程碑: M5
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+CLAIM(执行(claude)): 1797253025
+ACK(done): logos-project.yaml 已更新 resource_index，包含 14 条新增规格路径；scenario_counter.next_id 从 1 更新为 5；openlogos change-lint 通过 —— 执行(claude)
+审查结论(通过): 复验 resource_index 覆盖 PRD、功能规格、页面原型、架构、四场景时序图、部署方案、四场景测试用例与 smoke 用例；scenario_counter 已对齐 S01-S04 —— 监督(claude)
