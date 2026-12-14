@@ -21,3 +21,17 @@ CLAIM(执行(claude)): 1797137955
 ACK(done): 已确认 agent-collab/ 已包含 malp/v1 协议四件套（TASKS.md/ARCHIVE.md/OWNERS.md/NOTIFY.md）、scripts/ 下全部协议脚本、templates/ 模板目录、questions/ 与 answers/ 目录；缺失项无需补全；运行 bash agent-collab/scripts/malp status 退出码 0。 —— 执行(claude)
 ACK(done): MALP 协议资产已完整铺设；agent-collab/ 四件套与 scripts/templates/questions/answers 齐全，验收断言通过、malp status 退出码 0 —— 执行(claude)
 审查结论(通过): 复验 bash agent-collab/scripts/malp status 退出码 0 属实，agent-collab/ 协议资产完整 —— 监督(claude)
+
+### 2. 追加 MALP 注入段到 AGENTS.md 与 CLAUDE.md
+- 派单: 监督(claude)
+- 预算档: S
+- 任务书: 在 AGENTS.md 与 CLAUDE.md 尾部追加 MALP malp/v1 注入段（含 R1-R10 与主从集成适配条款），并追加主控协议声明（OpenLogos 主控，MALP 为实现引擎）；已存在则校验完整性。
+- 验收: grep -q '<!-- MALP malp/v1 -->' AGENTS.md && grep -q '<!-- /MALP malp/v1 -->' AGENTS.md && grep -q '主控协议声明' AGENTS.md && grep -q '<!-- MALP malp/v1 -->' CLAUDE.md && grep -q '<!-- /MALP malp/v1 -->' CLAUDE.md && grep -q '主控协议声明' CLAUDE.md。
+- 优先级: P0
+- 依赖: #1
+- 里程碑: M1
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797250816
+ACK(done): AGENTS.md 与 CLAUDE.md 均已含 MALP malp/v1 注入段与主控协议声明；grep 验证通过 —— 执行(claude)
+审查结论(通过): 复验 grep 验证通过，注入段与主控协议声明完整 —— 监督(claude)
