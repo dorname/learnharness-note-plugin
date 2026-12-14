@@ -62,3 +62,17 @@ ACK(done): .gitignore 已写入四行反向规则，位于 OpenLogos 托管区�
 CLAIM(执行(claude)): 1797251837
 ACK(done): deltas/prd/1-product-requirements/core-01-requirements.md 已产出；文件非空、openlogos change-lint 通过、可 grep 到 S01-S04 与 GIVEN/WHEN/THEN —— 执行(claude)
 审查结论(通过): 复验 change-lint exit 0，文件含产品定位、痛点 P01-P03、场景 S01-S04 及完整 GWT 验收条件 —— 监督(claude)
+
+### 5. 产出功能规格文档 core-02-feature-specs.md
+- 派单: 监督(claude)
+- 预算档: M
+- 任务书: 按 OpenLogos product-designer Skill 步骤，基于 core-01-requirements.md 产出 deltas/prd/2-product-design/1-feature-specs/core-02-feature-specs.md，覆盖 S01-S04 的功能点、输入输出、异常与边界。
+- 验收: 文件 deltas/prd/2-product-design/1-feature-specs/core-02-feature-specs.md 存在且非空；openlogos change-lint 通过；文件内可 grep 到 S01、S02、S03、S04 每个场景至少一次。
+- 优先级: P0
+- 依赖: #4
+- 里程碑: M2
+- 依据: 提案 supplement-specs-malp 已授权，本条目在其范围内
+
+CLAIM(执行(claude)): 1797252379
+ACK(done): deltas/prd/2-product-design/1-feature-specs/core-02-feature-specs.md 已产出；文件非空、change-lint 通过、覆盖 S01-S04 功能点/输入/输出/异常边界 —— 执行(claude)
+审查结论(通过): 复验文件含 S01-S04 四场景完整功能规格与异常边界表，change-lint 通过 —— 监督(claude)
